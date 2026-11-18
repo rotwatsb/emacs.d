@@ -249,6 +249,10 @@ Set jira url, and exclude the "reporter id" field from the update issue payload.
   				(org-bullets-mode 1)))
 
 #+end_src
+* Markdown Mode
+#+begin_src emacs-lisp
+  (setq markdown-command "mdr")
+#+end_src
 * Flyspell mode
 #+begin_src emacs-lisp
   (setq ispell-dictionary "english")
@@ -719,7 +723,38 @@ edit_buffer
     (define-key agent-shell-mode-map (kbd "M-p") #'agent-shell-previous-item)
     (define-key agent-shell-mode-map (kbd "M-n") #'agent-shell-next-item)
     (define-key agent-shell-mode-map (kbd "C-c C-n") #'my-agent-shell-cycle-next)
-    (define-key agent-shell-mode-map (kbd "C-c C-p") #'my-agent-shell-cycle-prev))
+    (define-key agent-shell-mode-map (kbd "C-c C-p") #'my-agent-shell-cycle-prev)
+    (setq agent-shell-opencode-environment
+          (agent-shell-make-environment-variables
+           :inherit-env t
+           "AWS_PROFILE" "dev")))
+
+  (defun my-agent-shell-zebra-refresh (&rest _)
+    "Stripe agent-shell table rows by blending the default and region backgrounds."
+    (let* ((ratio 0.5) ; 0 = default background, 1 = full region background
+           (bg (face-background 'default nil t))
+           (src (face-background 'region nil t)))
+      (when (and (color-defined-p bg) (color-defined-p src))
+        (set-face-attribute
+         'agent-shell-markdown-table-zebra nil
+         :inherit 'agent-shell-markdown-table
+         :foreground 'unspecified
+         :background
+         (apply #'color-rgb-to-hex
+                (append (cl-mapcar (lambda (a b) (+ (* a (- 1 ratio)) (* b ratio)))
+                                   (color-name-to-rgb bg)
+                                   (color-name-to-rgb src))
+                        '(2)))))))
+
+  (with-eval-after-load 'agent-shell-markdown
+    (my-agent-shell-zebra-refresh)
+    (add-hook 'enable-theme-functions #'my-agent-shell-zebra-refresh)
+
+    (dolist (mapping '(("elixir" . "elixir-ts")
+                       ("ex" . "elixir-ts")
+                       ("exs" . "elixir-ts")
+                       ("heex" . "heex-ts")))
+      (add-to-list 'agent-shell-markdown-language-mapping mapping)))
 
   (setq agent-shell-mcp-servers
         '(((name . "docker-toolkit")
