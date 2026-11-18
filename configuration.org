@@ -88,26 +88,21 @@ This section contains settings for built-in Emacs features.
 #+BEGIN_SRC emacs-lisp
   (setq load-prefer-newer t)
 #+END_SRC
-** Set default frame size
+** New frame behavior
+Frame geometry lives in =early-init.el= via =default-frame-alist=, so
+the initial frame and every subsequent frame are sized before being
+drawn. All that is left here is prompting a new frame to pick a
+project.
 #+BEGIN_SRC emacs-lisp
-  (defun my-set-frame-size ()
-    (when window-system (set-frame-size (selected-frame) 235 100)))
-
-  (defun my-new-frame ()
-    (my-set-frame-size)
+  (defun my-new-frame (&rest _)
+    "Prompt for a project to open in a newly created frame."
     (call-interactively #'projectile-persp-switch-project))
-
-  (add-hook 'after-init-hook (lambda () (my-set-frame-size)))
 
   (advice-add 'make-frame-command :after #'my-new-frame)
 #+END_SRC
 ** Gargabe Collection
-Allow 20MB of memory (instead of 0.76MB) before calling garbage
-collection. This means GC runs less often, which speeds up some
-operations.
-#+BEGIN_SRC emacs-lisp
-  (setq gc-cons-threshold 20000000)
-#+END_SRC
+Garbage collection is tuned in =early-init.el=: the threshold is lifted
+for the duration of startup, then restored on =emacs-startup-hook=.
 ** Do not create backup files
 #+BEGIN_SRC emacs-lisp
   (setq make-backup-files nil)
@@ -164,10 +159,9 @@ buffer containing that file so they can't get out of sync.
   (setq inhibit-startup-message t)
 #+END_SRC
 ** Do not display GUI Toolbar
-#+BEGIN_SRC emacs-lisp
-  (tool-bar-mode 0)
-  (menu-bar-mode -1)
-#+END_SRC
+The tool bar and menu bar are disabled in =early-init.el= through
+=default-frame-alist=, which avoids drawing them and then removing
+them.
 ** Enable Narrow To Region
 Enable narrow-to-region (C-x n n / C-x n w). This is disabled by
 default to not confuse beginners.

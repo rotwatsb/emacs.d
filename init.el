@@ -1,9 +1,7 @@
-;;; package --- Steve Bradley <stevebradley@gmail.com> Emacs config
+;;; init.el --- Steve Bradley <stevebradley@gmail.com> Emacs config -*- lexical-binding: t -*-
 ;;; Commentary:
 ;;   - All of the configuration is within `configuration.org`
 ;;; Code:
-
-(package-initialize)
 
 (defvar bootstrap-version)
 (let ((bootstrap-file
