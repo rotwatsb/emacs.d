@@ -17,8 +17,20 @@ network-security.data
 straight/build
 straight/repos
 straight/build-cache.el
+straight/modified/
 org-persist
 .org-id-locations
 .DS_Store
 *.dylib
+
+# Generated session/package state
+/projects
+/bookmarks
+/recentf
+/tramp
+/forge-database.sqlite*
+/eln-cache/
+
+# agent-shell transcripts and prompt history
 /.agent-shell/
+/agent/
