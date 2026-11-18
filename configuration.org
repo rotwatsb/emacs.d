@@ -26,13 +26,11 @@ down in this file, some are used with the default configuration.
 
 #+BEGIN_SRC emacs-lisp
   (defvar my-packages '(request
-            flx-ido
             exec-path-from-shell
             flymake-eslint
             projectile
             markdown-mode
             magit
-            magit-popup
             git-link
             perspective
             persp-projectile
@@ -46,7 +44,6 @@ down in this file, some are used with the default configuration.
             org-roam
             forge
             code-review
-            solarized-theme
             atom-one-dark-theme
             csv-mode
             graphql-mode
@@ -54,7 +51,6 @@ down in this file, some are used with the default configuration.
             cape
             plantuml-mode
             envrc
-            gptel
             elixir-ts-mode
             vterm
             agent-shell
@@ -78,10 +74,7 @@ Now install other packages
   (straight-use-package '(ruby-ts-mode :type git :host github :repo "pedz/ruby-ts-mode"))
   (straight-use-package '(combobulate :type git :host github :repo "mickeynp/combobulate"))
   (straight-use-package '(emacs-prisma-mode :type git :host github :repo "pimeys/emacs-prisma-mode"))
-  (straight-use-package '(mcp :type git :host github :repo "lizqwerscott/mcp.el"))
-  (straight-use-package '(yaml-mode :type git :host github :repo "yoshiki/yaml-mode"))
   (straight-use-package '(elixir-ls :type git :host github :repo "elixir-lsp/elixir-ls" :tag "v0.30.0"))
-  ;; (straight-use-package '(org-jira :type git :host github :repo "ahungry/org-jira"))
   (straight-use-package '(org-jira :type git :host github :repo "hansffu/org-jira"))
 
 #+END_SRC
@@ -204,18 +197,6 @@ More efficient intra-buffer navigation.
 #+BEGIN_SRC emacs-lisp
   (load-theme 'atom-one-dark t)
 #+END_SRC
-**
-#+BEGIN_SRC emacs-lisp
-  (defun my-copy-to-clipboard ()
-    (interactive)
-    (if (use-region-p)
-        (shell-command
-         (concat "echo \"" (buffer-substring-no-properties (region-beginning) (region-end)) "\" | pbcopy"))
-      ()
-      ))
-
-  (global-set-key (kbd "M-c") 'my-copy-to-clipboard)
-#+END_SRC
 ** Use Command as Meta without remapping/rebinding
 #+begin_src emacs-lisp
   (setq mac-command-modifier 'meta)
@@ -254,11 +235,10 @@ Set jira url, and exclude the "reporter id" field from the update issue payload.
   (setq markdown-command "mdr")
 #+end_src
 * Flyspell mode
+Flyspell is enabled on demand with =M-x flyspell-mode=; just set the
+dictionary here.
 #+begin_src emacs-lisp
   (setq ispell-dictionary "english")
-
-  ;(add-hook 'text-mode-hook 'flyspell-mode)
-  ;(add-hook 'prog-mode-hook 'flyspell-prog-mode)
 #+end_src
 * which-key mode
 Turn it on by default
@@ -413,13 +393,6 @@ Create keybinding for code-review at point
     (setq org-roam-db-location (file-truename "~/notes/org-roam.db"))
     (org-roam-db-autosync-mode))
 #+end_src
-* MCP
-#+begin_src emacs-lisp
-  (with-eval-after-load 'mcp-hub
-    (setq mcp-hub-servers
-          '(
-            ("filesystem" . (:command "npx" :args ("-y" "@modelcontextprotocol/server-filesystem" "~/lib"))))))
-#+end_src
 * vterm
 Advise vterm to create buffers with default directory in name, while adding the buffer to the active perspective
 
@@ -500,195 +473,6 @@ Keybindings for navigating vterm buffers within the current perspective.
       (define-key vterm-mode-map (kbd "M-n") #'vterm-next-prompt)
       (define-key vterm-mode-map (kbd "M-p") #'vterm-previous-prompt))
 #+end_src
-
-* GPTEL
-
-** Set openai api key
-
-#+begin_src emacs-lisp
-  (require 'gptel)
-  ;; (defun gptel-api-key() (getenv "OPENAI_API_KEY"))
-
-  (setq auth-source-debug t)
-
-
-  (define-prefix-command 'gptel-prefix-map)
-
-  (global-set-key (kbd "C-x C-g") 'gptel-prefix-map)
-
-  (define-key gptel-prefix-map (kbd "a") 'gptel-add)
-  (define-key gptel-prefix-map (kbd "s") 'gptel-send)
-  (define-key gptel-prefix-map (kbd "r") 'gptel-rewrite)
-  (define-key gptel-prefix-map (kbd "c") 'gptel-context-remove-all)
-#+end_src
-** Advise gptel to create buffers with default directory
-#+begin_src emacs-lisp
-  (defun my-gptel-advice (orig-fun &rest args)
-    (interactive)
-    "Advise `gptel` to include the `default-directory` in the buffer name."
-    (let ((directory-name (file-name-nondirectory (directory-file-name default-directory)))
-          (name (or (car args) "gptel")))  ; Assuming the first argument is `name`
-      ;; Modify the name to include the default-directory
-      (unless (string-prefix-p "*" name) ;; Prevent modifying existing buffers
-        (setq name (format "*%s-%s*" directory-name name)))
-      ;; Call the original gptel function with the modified name
-      (let ((buf (apply orig-fun (cons name (cdr args)))))
-        (persp-add-buffer buf)
-        
-        (switch-to-buffer buf)
-        (hack-dir-local-variables-non-file-buffer)
-        buf)
-      ))
-
-  (advice-add 'gptel :around #'my-gptel-advice)
-#+end_src
-** Integrate gptel with mcp tools
-For registering all MCP tools:
-#+begin_src emacs-lisp
-  (defun gptel-mcp-register-tool ()
-    (interactive)
-    (let ((tools (mcp-hub-get-all-tool :asyncp t :categoryp t)))
-      (mapcar #'(lambda (tool)
-                  (apply #'gptel-make-tool
-                         tool))
-              tools)))
-#+end_src
-
-For activating all MCP tools using gptel
-#+begin_src emacs-lisp
-  (defun gptel-mcp-use-tool ()
-    (interactive)
-    (let ((tools (mcp-hub-get-all-tool :asyncp t :categoryp t)))
-      (mapcar #'(lambda (tool)
-                  (let ((path (list (plist-get tool :category)
-                                    (plist-get tool :name))))
-                    (push (gptel-get-tool path)
-                          gptel-tools)))
-              tools)))
-#+end_src
-
-Request gptel to cease using all mcp tools
-#+begin_src emacs-lisp
-  (defun gptel-mcp-close-use-tool ()
-    (interactive)
-    (let ((tools (mcp-hub-get-all-tool :asyncp t :categoryp t)))
-      (mapcar #'(lambda (tool)
-                  (let ((path (list (plist-get tool :category)
-                                    (plist-get tool :name))))
-                    (setq gptel-tools
-                          (cl-remove-if #'(lambda (tool)
-                                            (equal path
-                                                   (list (gptel-tool-category tool)
-                                                         (gptel-tool-name tool))))
-                                        gptel-tools))))
-              tools)))
-#+end_src
-
-** Non-mcp tools
-read_buffer
-#+begin_src emacs-lisp
-  (gptel-make-tool
-   :function (lambda (buffer)
-               (unless (buffer-live-p (get-buffer buffer))
-                 (error "Error: buffer %s is not live." buffer))
-               (with-current-buffer buffer
-                 (buffer-substring-no-properties (point-min) (point-max))))
-   :name "read_buffer"
-   :description "Return the contents of an Emacs buffer"
-   :args (list '(:name "buffer"
-                       :type string
-                       :description "The name of the buffer whose contents are to be retrieved"))
-   :category "emacs")
-#+end_src
-
-appeand_to_buffer
-#+begin_src emacs-lisp
-  (gptel-make-tool
-   :function (lambda (buffer text)
-               (with-current-buffer (get-buffer-create buffer)
-                 (save-excursion
-                   (goto-char (point-max))
-                   (insert text)))
-               (format "Appended text to buffer %s" buffer))
-   :name "append_to_buffer"
-   :description "Append text to an Emacs buffer. If the buffer does not exist, it will be created."
-   :args (list '(:name "buffer"
-                       :type string
-                       :description "The name of the buffer to append text to.")
-               '(:name "text"
-                       :type string
-                       :description "The text to append to the buffer."))
-   :category "emacs")
-#+end_src
-
-edit_buffer
-#+begin_src emacs-lisp
-  (defun codel-edit-buffer (buffer-name old-string new-string)
-    "In BUFFER-NAME, replace OLD-STRING with NEW-STRING."
-    (with-current-buffer buffer-name
-      (let ((case-fold-search nil))  ;; Case-sensitive search
-        (save-excursion
-          (goto-char (point-min))
-          (let ((count 0))
-            (while (search-forward old-string nil t)
-              (setq count (1+ count)))
-            (if (= count 0)
-                (format "Error: Could not find text to replace in buffer %s" buffer-name)
-              (if (> count 1)
-                  (format "Error: Found %d matches for the text to replace in buffer %s" count buffer-name)
-                (goto-char (point-min))
-                (search-forward old-string)
-                (replace-match new-string t t)
-                (format "Successfully edited buffer %s" buffer-name))))))))
-
-  (gptel-make-tool
-   :name "edit_buffer"
-   :function #'codel-edit-buffer
-   :description "Edits Emacs buffers"
-   :args '((:name "buffer_name"
-                  :type string
-                  :description "Name of the buffer to modify"
-                  :required t)
-           (:name "old_string"
-                  :type string
-                  :description "Text to replace (must match exactly)"
-                  :required t)
-           (:name "new_string"
-                  :type string
-                  :description "Text to replace old_string with"
-                  :required t))
-   :category "edit")
-
-  (gptel-make-tool
-   :name "find_definition"
-   :function (lambda (file line col)
-               (let* ((method "textDocument/definition")
-                      (params '((:textDocument (:uri (concat "file://" file))
-                                               :position (:line line :character col))))
-                      (result (jsonrpc-request
-                               (eglot--current-server-or-lose)
-                               method params)))
-                 (if (vectorp result)
-                     (format "Found definition at: %s" (mapconcat #'prin1-to-string result ", "))
-                   (format "Error finding definition: %s" result))))
-   :description "Find the definition of a symbol in a file"
-   :args '((:name "file"
-                  :type string
-                  :description "Absolute path to file"
-                  :required t)
-           (:name "line"
-                  :type integer
-                  :description "Line number in file of symbol to find definition of"
-                  :required t)
-           (:name "col"
-                  :type integer
-                  :description "Line position (column) in file row of symbol to find definition of"
-                  :required t))
-   :category "eglot")
-  
-
-
-#+end_src
 * agent-shell
 #+begin_src emacs-lisp
   (defun my-agent-shell-cycle (direction)
@@ -716,12 +500,25 @@ edit_buffer
     (interactive)
     (my-agent-shell-cycle -1))
 
+  (global-set-key (kbd "C-x C-a") 'agent-shell)
+
+  (defun my-agent-shell-previous-item ()
+    "Go to the previous agent-shell item, even from the prompt."
+    (interactive)
+    (cl-letf (((symbol-function 'agent-shell--typing-at-prompt-p) #'ignore))
+      (call-interactively #'agent-shell-previous-item)))
+
+  (defun my-agent-shell-next-item ()
+    "Go to the next agent-shell item, even from the prompt."
+    (interactive)
+    (cl-letf (((symbol-function 'agent-shell--typing-at-prompt-p) #'ignore))
+      (call-interactively #'agent-shell-next-item)))
+
   (with-eval-after-load 'agent-shell
     (setq agent-shell-anthropic-authentication
           (agent-shell-anthropic-make-authentication :login t))
-    (global-set-key (kbd "C-x C-a") 'agent-shell)
-    (define-key agent-shell-mode-map (kbd "M-p") #'agent-shell-previous-item)
-    (define-key agent-shell-mode-map (kbd "M-n") #'agent-shell-next-item)
+    (define-key agent-shell-mode-map (kbd "M-p") #'my-agent-shell-previous-item)
+    (define-key agent-shell-mode-map (kbd "M-n") #'my-agent-shell-next-item)
     (define-key agent-shell-mode-map (kbd "C-c C-n") #'my-agent-shell-cycle-next)
     (define-key agent-shell-mode-map (kbd "C-c C-p") #'my-agent-shell-cycle-prev)
     (setq agent-shell-opencode-environment
@@ -786,14 +583,15 @@ color codes. This makes it easier to read and interpret the output.
 
 Tell compilation mode how to handle eslint output in compilation mode.
 #+begin_src emacs-lisp
+  (defun add-compilation-pattern (pat)
+    "Register PAT, an entry for `compilation-error-regexp-alist-alist'."
+    (let ((alist-key (car pat)))
+      (setq compilation-error-regexp-alist-alist
+            (cons pat (assq-delete-all alist-key
+                                       compilation-error-regexp-alist-alist)))
+      (add-to-list 'compilation-error-regexp-alist alist-key)))
+
   (with-eval-after-load 'compile
-
-    (defun add-compilation-pattern(pat)
-      (let ((alist-key (car pat)))
-        (progn
-          (setq compilation-error-regexp-alist-alist (cons pat compilation-error-regexp-alist-alist))
-          (setq compilation-error-regexp-alist (cons alist-key compilation-error-regexp-alist)))))
-
     (let ((compilation-patterns
            '(
              (eslint-line "^[[[[:space:]]]]+\\([0-9]+\\):\\([0-9]+\\)[[[[:space:]]]]+\\(?:\\(warning\\)\\|\\(info\\)\\).*$" nil 1 2 (3 . 4))
@@ -829,9 +627,9 @@ Indentation cannot insert tabs.
 *** Configure Flymake
 #+BEGIN_SRC emacs-lisp
   (add-hook 'flymake-mode-hook
-    (lambda () (define-key flymake-mode-map (kbd "C-c C-.") 'flymake-goto-next-error)))
-  (add-hook 'flymake-mode-hook
-    (lambda () (define-key flymake-mode-map (kbd "C-c C-,") 'flymake-goto-prev-error)))
+            (lambda ()
+              (define-key flymake-mode-map (kbd "C-c C-.") 'flymake-goto-next-error)
+              (define-key flymake-mode-map (kbd "C-c C-,") 'flymake-goto-prev-error)))
 #+END_SRC
 *** Delete trailing whitespace
 
@@ -840,10 +638,12 @@ Markdown, because it uses [[http://daringfireball.net/projects/markdown/syntax#p
 line break.
 
 #+BEGIN_SRC emacs-lisp
-    (add-hook 'before-save-hook '(lambda()
-                                  (when (not (or (derived-mode-p 'markdown-mode)
-                                                 (derived-mode-p 'org-mode))
-                                    (delete-trailing-whitespace)))))
+  (defun my-delete-trailing-whitespace ()
+    "Delete trailing whitespace, except in Markdown and Org buffers."
+    (unless (derived-mode-p 'markdown-mode 'org-mode)
+      (delete-trailing-whitespace)))
+
+  (add-hook 'before-save-hook #'my-delete-trailing-whitespace)
 #+END_SRC
 ** git-link
 
@@ -866,6 +666,7 @@ Enable git-link globally and bind to (=C-cgl)
     (dolist (grammar
              '((css "https://github.com/tree-sitter/tree-sitter-css")
                (javascript . ("https://github.com/tree-sitter/tree-sitter-javascript" "master" "src"))
+               (json "https://github.com/tree-sitter/tree-sitter-json")
                (python "https://github.com/tree-sitter/tree-sitter-python")
                (tsx . ("https://github.com/tree-sitter/tree-sitter-typescript" "master" "tsx/src"))
                (yaml "https://github.com/ikatyang/tree-sitter-yaml")
@@ -899,15 +700,13 @@ web-mode.el is an autonomous major-mode for editing web templates.
 #+BEGIN_SRC emacs-lisp
   (add-to-list 'auto-mode-alist '("\\.html?\\'" . web-mode))
   ;; Ruby Templates
-  (add-to-list 'auto-mode-alist '("\\.erb?\\'" . web-mode))
+  (add-to-list 'auto-mode-alist '("\\.erb\\'" . web-mode))
   ;; Handlebars
-  (add-to-list 'auto-mode-alist '("\\.hbs?\\'" . web-mode))
+  (add-to-list 'auto-mode-alist '("\\.hbs\\'" . web-mode))
   ;; JSON
-  (add-to-list 'auto-mode-alist '("\\.json?\\'" . web-mode))
+  (add-to-list 'auto-mode-alist '("\\.json\\'" . json-ts-mode))
 
   (setq web-mode-enable-current-element-highlight t)
-  (setq web-mode-ac-sources-alist
-    '(("html" . (ac-source-words-in-buffer ac-source-abbrev))))
 
   (setq web-mode-markup-indent-offset 4)
   (setq web-mode-code-indent-offset 2)
@@ -915,8 +714,6 @@ web-mode.el is an autonomous major-mode for editing web templates.
 ** yaml-mode
 
 #+BEGIN_SRC emacs-lisp
-  (require 'yaml-mode)
-
   (add-to-list 'auto-mode-alist '("\\.yml\\'" . yaml-ts-mode))
   (add-to-list 'auto-mode-alist '("\\.yaml\\'" . yaml-ts-mode))
 #+END_SRC
@@ -937,11 +734,6 @@ Use graphql-mode for graphql files
 #+END_SRC
 
 #+BEGIN_SRC emacs-lisp
-  ;(require 'typescript-mode)
-  ;(setq typescript-indent-level 2)
-#+END_SRC
-
-#+BEGIN_SRC emacs-lisp
   (add-to-list 'auto-mode-alist '("\\.js\\'" . js-ts-mode))
   (add-to-list 'auto-mode-alist '("\\.cjs\\'" . js-ts-mode))
   (add-to-list 'auto-mode-alist '("\\.mjs\\'" . js-ts-mode))
@@ -957,6 +749,7 @@ Use graphql-mode for graphql files
   (add-to-list 'auto-mode-alist '("\\.py\\'" . python-ts-mode))
   (add-to-list 'eglot-server-programs
                '((python-mode python-ts-mode) . ("zubanls")))
+  (add-hook 'python-ts-mode-hook 'eglot-ensure)
 #+end_src
 ** elixir
 #+begin_src emacs-lisp
@@ -980,14 +773,10 @@ Use eglot lsp server with ruby
 ** rust
 #+BEGIN_SRC emacs-lisp
   (add-hook 'rust-mode-hook
-    (lambda () (define-key rust-mode-map (kbd "C-c C-c") 'rust-compile)))
-  (add-hook 'rust-mode-hook
-    (lambda () (define-key rust-mode-map (kbd "C-c C-r") 'rust-run)))
+            (lambda ()
+              (define-key rust-mode-map (kbd "C-c C-c") 'rust-compile)
+              (define-key rust-mode-map (kbd "C-c C-r") 'rust-run)))
 #+END_SRC
-** python
-#+begin_src emacs-lisp
-  (add-hook 'python-ts-mode-hook 'eglot-ensure)
-#+end_src
 ** perspectives
 *** Configuration
 #+BEGIN_SRC emacs-lisp
