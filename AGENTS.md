@@ -39,7 +39,7 @@ Built-in packages are pinned explicitly:
 (straight-use-package '(org :type built-in))
 ```
 
-After adding or removing a package, re-pin the lockfile with `M-x straight-freeze-versions` and commit `straight/versions/default.el`. Note that `straight/repos/perspective-el` has local modifications, so the freeze needs the force argument (`C-u M-x straight-freeze-versions`) to skip the "all packages pushed" check.
+After adding or removing a package, re-pin the lockfile with `M-x straight-freeze-versions` and commit `straight/versions/default.el`. The freeze stops if a repo in `straight/repos` has local modifications or a detached HEAD that is ahead of its branch. Fix that rather than working around it, or use the force argument (`C-u M-x straight-freeze-versions`) to skip the "all packages pushed" check. Never edit files in `straight/repos` for lasting changes, since a rebuild or pull can overwrite them; use advice in `configuration.org` instead (see `my-persp-format-name`).
 
 ## Key Conventions
 

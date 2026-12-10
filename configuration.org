@@ -779,6 +779,22 @@ Use eglot lsp server with ruby
   (define-key persp-mode-map (kbd "C-x C-p") 'persp-prev)
 #+END_SRC
 
+*** Mode line
+Wrap the current perspective's name in asterisks so it stands out in the
+mode line. This is advice rather than an edit to =perspective.el= in
+straight's checkout, which would be overwritten by a rebuild or pull.
+#+BEGIN_SRC emacs-lisp
+  (defun my-persp-format-name (orig-fun name)
+    "Wrap the current perspective's NAME in asterisks."
+    (let ((formatted (funcall orig-fun name)))
+      (if (equal name (persp-current-name))
+          (propertize (concat "*" (substring-no-properties formatted) "*")
+                      'face 'persp-selected-face)
+        formatted)))
+
+  (advice-add 'persp-format-name :around #'my-persp-format-name)
+#+END_SRC
+
 ** projectile
 
 https://github.com/bbatsov/projectile
