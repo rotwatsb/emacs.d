@@ -795,12 +795,15 @@ Since Projectile 3.0 its prompts go through =completing-read=, which
   (setq projectile-completion-system #'ido-completing-read)
 #+END_SRC
 
-Since Projectile 3.3 alien indexing applies =.projectile= ignore rules to
-the file listing. The =.projectile= files here exist to keep files out of
-=projectile-grep=, which honors them regardless of this setting, so keep
-=projectile-find-file= listing everything as before.
+Since Projectile 3.3 the =.projectile= ignore rules apply to
+=projectile-find-file= as well as =projectile-grep=. The default =alien=
+indexing hands those rules to =git ls-files= as pathspecs, and as of
+3.5.0 a pattern without a trailing slash, such as =-.agent-shell= or
+=-priv=, only excludes an entry with that exact name and leaves the
+files inside the directory listed. =hybrid= runs the same git command but
+applies the rules in Elisp, which follows the documented semantics.
 #+BEGIN_SRC emacs-lisp
-  (setq projectile-alien-honors-ignores nil)
+  (setq projectile-indexing-method 'hybrid)
 #+END_SRC
 
 Enable Projectile globally.
