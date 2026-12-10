@@ -789,6 +789,20 @@ p=).
 
 *** Configuration
 
+Since Projectile 3.0 its prompts go through =completing-read=, which
+=ido-everywhere= does not cover, so route them through ido explicitly.
+#+BEGIN_SRC emacs-lisp
+  (setq projectile-completion-system #'ido-completing-read)
+#+END_SRC
+
+Since Projectile 3.3 alien indexing applies =.projectile= ignore rules to
+the file listing. The =.projectile= files here exist to keep files out of
+=projectile-grep=, which honors them regardless of this setting, so keep
+=projectile-find-file= listing everything as before.
+#+BEGIN_SRC emacs-lisp
+  (setq projectile-alien-honors-ignores nil)
+#+END_SRC
+
 Enable Projectile globally.
 #+BEGIN_SRC emacs-lisp
   (projectile-mode +1)

@@ -50,7 +50,7 @@
  ("perspective-el" . "e32d3ea731f6bc551ce196527b3cb0dc19d71151")
  ("plantuml-mode" . "348e83ff193051d5ad332642100dd704f6e2a6d2")
  ("prettier.el" . "9e202f129835317d70aea405e536a9f4228680c5")
- ("projectile" . "82cecc2b0c0ae17208d6eaf4059bf29056c9bde6")
+ ("projectile" . "e9d39804f7ec142c103e8a7a48e146c8f08a091c")
  ("ruby-ts-mode" . "85bb2f678d37e0f3ad8f69596ba5a4694ef823e5")
  ("rust-mode" . "542f1755d8929ca83564322d7030d558f3392fe1")
  ("s.el" . "dda84d38fffdaf0c9b12837b504b402af910d01d")
