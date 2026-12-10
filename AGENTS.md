@@ -61,5 +61,5 @@ After adding or removing a package, re-pin the lockfile with `M-x straight-freez
 
 - **`agent-shell`** is the AI coding interface, bound to `C-x C-a`. It uses Anthropic login auth, cycles buffers with `C-c C-n`/`C-c C-p`, and exposes the `docker-toolkit` MCP server via `agent-shell-mcp-servers`.
 - **`org-roam`** stores notes in `~/notes/` as `.org.gpg` (GPG-encrypted).
-- **`perspective`** workspaces use `C-z` prefix. Projectile is integrated via `persp-projectile`.
+- **`perspective`** workspaces use `C-z` prefix. Each project gets its own perspective via `my-projectile-persp-switch-project`, which replaces the unmaintained `persp-projectile` package.
 - **`envrc`** (direnv) is enabled globally for per-project environment variables.

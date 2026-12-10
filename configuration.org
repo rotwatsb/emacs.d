@@ -33,7 +33,6 @@ down in this file, some are used with the default configuration.
             magit
             git-link
             perspective
-            persp-projectile
             web-mode
             yasnippet
             which-key
@@ -96,7 +95,7 @@ project.
 #+BEGIN_SRC emacs-lisp
   (defun my-new-frame (&rest _)
     "Prompt for a project to open in a newly created frame."
-    (call-interactively #'projectile-persp-switch-project))
+    (call-interactively #'my-projectile-persp-switch-project))
 
   (advice-add 'make-frame-command :after #'my-new-frame)
 #+END_SRC
@@ -830,24 +829,33 @@ files.
   (advice-add 'projectile-find-implementation-or-test :around #'cache-impl-test-files)
 #+END_SRC
 
-Remap projectile-switch-project with projectile-persp-switch-project
+Each project gets its own perspective. Switching to a project that
+already has one just switches to it. The first time a project is
+opened, create its perspective, root the new scratch buffer at the
+project and prompt for a file to visit.
+
 #+BEGIN_SRC emacs-lisp
   (persp-mode)
-  (define-key projectile-mode-map [remap projectile-switch-project] 'projectile-persp-switch-project)
-#+END_SRC
 
-After persp switch, set default-directory of new scratch buffer and call find-file
-#+BEGIN_SRC emacs-lisp
   (defun my-no-action () ())
   (setq projectile-switch-project-action 'my-no-action)
 
-  (defun my-projectile-persp-switch-project (orig-fun &rest args)
-    (progn
-      (apply orig-fun args)
-      (set-buffer (persp-scratch-buffer))
-      (setq default-directory (car args))
-      (call-interactively #'find-file)))
-  (advice-add 'projectile-persp-switch-project :around #'my-projectile-persp-switch-project)
+  (defun my-projectile-persp-switch-project (project)
+    "Switch to the perspective for PROJECT, creating it on first use."
+    (interactive (list (projectile-completing-read
+                        "Switch to project: "
+                        (projectile-relevant-known-projects))))
+    (let ((name (projectile-project-name project)))
+      (if (member name (persp-names))
+          (persp-switch name)
+        (persp-switch name)
+        (projectile-switch-project-by-name project)
+        (set-buffer (persp-scratch-buffer))
+        (setq default-directory project)
+        (call-interactively #'find-file))))
+
+  (define-key projectile-mode-map [remap projectile-switch-project]
+              #'my-projectile-persp-switch-project)
 #+END_SRC
 
 #+BEGIN_SRC emacs-lisp

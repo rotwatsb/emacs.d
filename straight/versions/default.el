@@ -47,7 +47,6 @@
  ("org-bullets" . "767f55feb58b840a5a04eabfc3fbbf0d257c4792")
  ("org-jira" . "2c115892133c5ad23889778b1a9e0e14178f71f3")
  ("org-roam" . "425d53d56d0d338c781741df87824b1bfe7f88bc")
- ("persp-projectile" . "4e374d7650c7e041df5af5ac280a44d4a4ec705a")
  ("perspective-el" . "e32d3ea731f6bc551ce196527b3cb0dc19d71151")
  ("plantuml-mode" . "348e83ff193051d5ad332642100dd704f6e2a6d2")
  ("prettier.el" . "9e202f129835317d70aea405e536a9f4228680c5")
