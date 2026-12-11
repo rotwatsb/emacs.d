@@ -557,7 +557,7 @@ Keybindings for navigating vterm buffers within the current perspective.
 #+end_src
 
 * persp-overview
-One table per perspective listing its agent-shell sessions and vterm terminals, from a local checkout of =~/lib/persp-overview=.
+One overview buffer per perspective, with a section each for its agent-shell sessions and vterm terminals, from a local checkout of =~/lib/persp-overview=.
 
 #+begin_src emacs-lisp
   (require 'persp-overview)
