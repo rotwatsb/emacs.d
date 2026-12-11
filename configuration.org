@@ -415,88 +415,19 @@ Increase vterm scrollback.
   (setq vterm-max-scrollback 100000)
 #+end_src
 
-Keybindings for navigating vterm buffers within the current perspective.
+Keybindings for navigating vterm buffers within the current perspective, using commands from =persp-overview=.
 
 #+begin_src emacs-lisp
-    (defun my-persp-vterm-buffers ()
-      "Return vterm buffers in the current perspective, in buffer list order."
-      (cl-remove-if-not
-       (lambda (b) (eq (buffer-local-value 'major-mode b) 'vterm-mode))
-       (persp-current-buffers)))
-
-    (defun my-vterm-toggle ()
-      "Switch to the active vterm in the perspective, or create one.
-      The active vterm is the most recently used one, which the
-      persp-overview buffer can change.  If already in a vterm buffer,
-      create a new one instead."
-      (interactive)
-      (if (eq major-mode 'vterm-mode)
-          (call-interactively #'vterm)
-        (if-let* ((active (persp-overview-vterm-active-buffer)))
-            (switch-to-buffer active)
-          (call-interactively #'vterm))))
-
-    (defun my-vterm-cycle (direction)
-      "Cycle DIRECTION (+1 or -1) through vterm buffers in the current perspective."
-      (let* ((vterms (my-persp-vterm-buffers))
-             (len (length vterms)))
-        (cond
-         ((zerop len)
-          (message "No vterm buffers in this perspective."))
-         ((= len 1)
-          (switch-to-buffer (car vterms)))
-         (t
-          (let* ((idx (cl-position (current-buffer) vterms))
-                 (next-idx (if idx
-                               (mod (+ idx direction) len)
-                             (if (> direction 0) 0 (1- len)))))
-            (switch-to-buffer (nth next-idx vterms)))))))
-
-    (defun my-vterm-cycle-next ()
-      "Cycle to the next vterm buffer in the current perspective."
-      (interactive)
-      (my-vterm-cycle 1))
-
-    (defun my-vterm-cycle-prev ()
-      "Cycle to the previous vterm buffer in the current perspective."
-      (interactive)
-      (my-vterm-cycle -1))
-
-    (global-set-key (kbd "C-x C-v") 'my-vterm-toggle)
+    (global-set-key (kbd "C-x C-v") 'persp-overview-vterm-toggle)
 
     (with-eval-after-load 'vterm
-      (define-key vterm-mode-map (kbd "C-c C-n") #'my-vterm-cycle-next)
-      (define-key vterm-mode-map (kbd "C-c C-p") #'my-vterm-cycle-prev)
+      (define-key vterm-mode-map (kbd "C-c C-n") #'persp-overview-cycle-next)
+      (define-key vterm-mode-map (kbd "C-c C-p") #'persp-overview-cycle-prev)
       (define-key vterm-mode-map (kbd "M-n") #'vterm-next-prompt)
       (define-key vterm-mode-map (kbd "M-p") #'vterm-previous-prompt))
 #+end_src
 * agent-shell
 #+begin_src emacs-lisp
-  (defun my-agent-shell-cycle (direction)
-    "Cycle DIRECTION (+1 or -1) through agent-shell buffers in the current project."
-    (let* ((shells (sort (agent-shell-project-buffers)
-                         (lambda (a b) (string< (buffer-name a) (buffer-name b)))))
-           (len (length shells)))
-      (cond
-       ((zerop len)
-        (message "No agent-shell buffers in this project."))
-       ((= len 1)
-        (switch-to-buffer (car shells)))
-       (t
-        (let* ((idx (cl-position (current-buffer) shells))
-               (next-idx (if idx
-                             (mod (+ idx direction) len)
-                           (if (> direction 0) 0 (1- len)))))
-          (switch-to-buffer (nth next-idx shells)))))))
-
-  (defun my-agent-shell-cycle-next ()
-    (interactive)
-    (my-agent-shell-cycle 1))
-
-  (defun my-agent-shell-cycle-prev ()
-    (interactive)
-    (my-agent-shell-cycle -1))
-
   (global-set-key (kbd "C-x C-a") 'agent-shell)
 
   (defun my-agent-shell-previous-item ()
@@ -516,8 +447,8 @@ Keybindings for navigating vterm buffers within the current perspective.
           (agent-shell-anthropic-make-authentication :login t))
     (define-key agent-shell-mode-map (kbd "M-p") #'my-agent-shell-previous-item)
     (define-key agent-shell-mode-map (kbd "M-n") #'my-agent-shell-next-item)
-    (define-key agent-shell-mode-map (kbd "C-c C-n") #'my-agent-shell-cycle-next)
-    (define-key agent-shell-mode-map (kbd "C-c C-p") #'my-agent-shell-cycle-prev)
+    (define-key agent-shell-mode-map (kbd "C-c C-n") #'persp-overview-cycle-next)
+    (define-key agent-shell-mode-map (kbd "C-c C-p") #'persp-overview-cycle-prev)
     (setq agent-shell-opencode-environment
           (agent-shell-make-environment-variables
            :inherit-env t
