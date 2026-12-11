@@ -24,7 +24,7 @@ Emacs dependencies/libraries are managed with the straight package manager.
 List all used third-party packages. Most will be configured further
 down in this file, some are used with the default configuration.
 
-#+BEGIN_SRC emacs-lisp
+#+BEGIN_SRC emacs-lisp :shebang ";;; configuration.el --- generated from configuration.org -*- lexical-binding: t -*-" :tangle-mode (identity #o644)
   (defvar my-packages '(request
             exec-path-from-shell
             flymake-eslint
