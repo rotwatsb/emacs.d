@@ -491,10 +491,22 @@ Keybindings for navigating vterm buffers within the current perspective, using c
                        ("heex" . "heex-ts")))
       (add-to-list 'agent-shell-markdown-language-mapping mapping)))
 
+  (defcustom my-docker-mcp-profile "profile_1"
+    "Docker MCP profile whose servers the agent-shell gateway starts with.
+  The ID is listed by `docker mcp profile ls'.  Nil starts the gateway
+  with only its server management tools.  It is read when a shell starts,
+  so a change applies to shells started afterwards."
+    :type '(choice (const :tag "None" nil)
+                   (string :tag "Profile ID"))
+    :group 'agent-shell)
+
   (setq agent-shell-mcp-servers
         '(((name . "docker-toolkit")
            (command . "docker")
-           (args . ("mcp" "gateway" "run"))
+           (args . (lambda ()
+                     (append '("mcp" "gateway" "run")
+                             (when my-docker-mcp-profile
+                               (list "--profile" my-docker-mcp-profile)))))
            (env . ()))))
 #+end_src
 
