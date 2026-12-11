@@ -430,6 +430,16 @@ Keybindings for navigating vterm buffers within the current perspective, using c
 #+begin_src emacs-lisp
   (global-set-key (kbd "C-x C-a") 'agent-shell)
 
+  (defun my-agent-shell-cwd ()
+    "Return the git root so monorepo workspaces share agent shells.
+  Nested .projectile files make projectile treat sub-workspaces as separate
+  projects, which stops `agent-shell' from finding the shell started at the
+  repo root.  Return nil outside git so the default detection applies."
+    (when (and default-directory (not (file-remote-p default-directory)))
+      (locate-dominating-file default-directory ".git")))
+
+  (setq agent-shell-cwd-function #'my-agent-shell-cwd)
+
   (defun my-agent-shell-previous-item ()
     "Go to the previous agent-shell item, even from the prompt."
     (interactive)
