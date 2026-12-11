@@ -74,6 +74,7 @@ Now install other packages
   (straight-use-package '(combobulate :type git :host github :repo "mickeynp/combobulate"))
   (straight-use-package '(emacs-prisma-mode :type git :host github :repo "pimeys/emacs-prisma-mode"))
   (straight-use-package '(org-jira :type git :host github :repo "hansffu/org-jira"))
+  (straight-use-package '(persp-overview :type nil :local-repo "~/lib/persp-overview"))
 
 #+END_SRC
 * Default Settings
@@ -550,6 +551,18 @@ Keybindings for navigating vterm buffers within the current perspective.
            (command . "docker")
            (args . ("mcp" "gateway" "run"))
            (env . ()))))
+#+end_src
+
+* persp-overview
+One table per perspective listing its agent-shell sessions and vterm terminals, from a local checkout of =~/lib/persp-overview=.
+
+#+begin_src emacs-lisp
+  (require 'persp-overview)
+  (require 'persp-overview-vterm)
+  (with-eval-after-load 'agent-shell
+    (require 'persp-overview-agent-shell))
+
+  (global-set-key (kbd "C-x C-o") 'persp-overview)
 #+end_src
 
 * Programming
