@@ -188,7 +188,10 @@ More efficient intra-buffer navigation.
 
 ** Default theme
 #+BEGIN_SRC emacs-lisp
-  (load-theme 'atom-one-dark t)
+  ;; atom-one-dark-theme lacks a lexical-binding cookie, which warns on Emacs 31
+  (require 'warnings)
+  (let ((warning-inhibit-types '((files missing-lexbind-cookie))))
+    (load-theme 'atom-one-dark t))
 #+END_SRC
 ** Use Command as Meta without remapping/rebinding
 #+begin_src emacs-lisp
