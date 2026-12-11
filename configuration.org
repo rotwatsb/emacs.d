@@ -425,15 +425,16 @@ Keybindings for navigating vterm buffers within the current perspective.
        (persp-current-buffers)))
 
     (defun my-vterm-toggle ()
-      "Switch to the most recent vterm in the perspective, or create one.
-      If already in a vterm buffer, create a new one instead."
+      "Switch to the active vterm in the perspective, or create one.
+      The active vterm is the most recently used one, which the
+      persp-overview buffer can change.  If already in a vterm buffer,
+      create a new one instead."
       (interactive)
       (if (eq major-mode 'vterm-mode)
           (call-interactively #'vterm)
-        (let ((vterms (my-persp-vterm-buffers)))
-          (if vterms
-              (switch-to-buffer (car vterms))
-            (call-interactively #'vterm)))))
+        (if-let* ((active (persp-overview-vterm-active-buffer)))
+            (switch-to-buffer active)
+          (call-interactively #'vterm))))
 
     (defun my-vterm-cycle (direction)
       "Cycle DIRECTION (+1 or -1) through vterm buffers in the current perspective."
