@@ -12,7 +12,6 @@ configuration.el     → auto-tangled output (do not edit)
 custom-settings.el   → Emacs Custom system writes here
 straight/versions/   → default.el pins every package to a commit (lockfile)
 elisp/               → reserved for future custom elisp (empty, git-ignored)
-language-servers/    → bundled LSP binaries (ElixirLS v0.30.0)
 ```
 
 ## Applying Changes
@@ -52,7 +51,7 @@ After adding or removing a package, re-pin the lockfile with `M-x straight-freez
 
 ## Language Server Setup
 
-- **Elixir**: ElixirLS bundled at `language-servers/elixir/language_server.sh`, configured explicitly in `eglot-server-programs`. Pinned to the `v0.30.0` tag via straight; `language-servers/elixir/VERSION` should match.
+- **Elixir**: Expert at `~/.local/bin/expert` (installed outside this repo), configured explicitly in `eglot-server-programs` for `elixir-ts-mode`, `elixir-mode` and `heex-ts-mode`.
 - **Python**: `zubanls`, configured explicitly in `eglot-server-programs`.
 - **JS/TS, Ruby**: Eglot auto-discovers servers from `PATH` (`typescript-language-server`, `solargraph`/`ruby-lsp`).
 - **Tree-sitter grammars** are in `tree-sitter/` (CSS, JS, JSON, Python, Ruby, TSX, TypeScript, YAML, HEEx, Elixir).

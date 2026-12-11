@@ -13,7 +13,6 @@
  ("deflate" . "d3863855d213f73dc7a1a54736d94a75f8f7e9c5")
  ("editorconfig-emacs" . "24f5b2b1cd4e37adc245fb59f7edeb6872a707a4")
  ("el-get" . "b966060fd99c2bdf1aae76be190f2e26473cb298")
- ("elixir-ls" . "a9a26f4f7c21b0b6fd0e55084a7b5bd628caf78e")
  ("elixir-ts-mode" . "e518e9a086d3d3c427411fbe3aa22f34c2e85614")
  ("emacs-deferred" . "2239671d94b38d92e9b28d4e12fd79814cfb9c16")
  ("emacs-emojify" . "1b726412f19896abf5e4857d4c32220e33400b55")

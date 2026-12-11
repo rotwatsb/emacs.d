@@ -73,7 +73,6 @@ Now install other packages
   (straight-use-package '(ruby-ts-mode :type git :host github :repo "pedz/ruby-ts-mode"))
   (straight-use-package '(combobulate :type git :host github :repo "mickeynp/combobulate"))
   (straight-use-package '(emacs-prisma-mode :type git :host github :repo "pimeys/emacs-prisma-mode"))
-  (straight-use-package '(elixir-ls :type git :host github :repo "elixir-lsp/elixir-ls" :tag "v0.30.0"))
   (straight-use-package '(org-jira :type git :host github :repo "hansffu/org-jira"))
 
 #+END_SRC
@@ -749,8 +748,12 @@ Use graphql-mode for graphql files
   (add-to-list 'auto-mode-alist '("\\.ex\\'" . elixir-ts-mode))
   (add-to-list 'auto-mode-alist '("\\.exs\\'" . elixir-ts-mode))
 
-  (add-to-list 'eglot-server-programs '(elixir-ts-mode "~/.emacs.d/language-servers/elixir/language_server.sh"))
+  (setf (alist-get '(elixir-mode elixir-ts-mode heex-ts-mode)
+                   eglot-server-programs
+                   nil nil #'equal)
+        (list (expand-file-name "~/.local/bin/expert") "--stdio"))
   (add-hook 'elixir-ts-mode-hook 'eglot-ensure)
+  (add-hook 'heex-ts-mode-hook 'eglot-ensure)
 
 #+end_src
 ** ruby
