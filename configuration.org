@@ -519,8 +519,7 @@ One overview buffer per perspective, with a section each for its agent-shell ses
   (require 'persp-overview)
   (require 'persp-overview-vterm)
   (require 'persp-overview-rexel)
-  (with-eval-after-load 'agent-shell
-    (require 'persp-overview-agent-shell))
+  (require 'persp-overview-agent-shell)
 
   (global-set-key (kbd "C-x C-o") 'persp-overview)
 #+end_src
