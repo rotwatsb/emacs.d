@@ -519,10 +519,25 @@ One overview buffer per perspective, with a section each for its agent-shell ses
 #+begin_src emacs-lisp
   (require 'persp-overview)
   (require 'persp-overview-vterm)
+  (require 'persp-overview-rexel)
   (with-eval-after-load 'agent-shell
     (require 'persp-overview-agent-shell))
 
   (global-set-key (kbd "C-x C-o") 'persp-overview)
+#+end_src
+
+* ghostel and rexel
+Terminals that keep running when Emacs exits. Ghostel draws a terminal, and rexel attaches Emacs to sessions on the Rex server, which runs the shells. Each perspective gets a session named after it, so a restart brings back the same shells.
+
+The native module is a compiled binary that Ghostel loads, so it lives outside the package tree where straight rebuilds cannot replace it while Emacs has it loaded. After updating Ghostel, run =M-x ghostel-download-module= again to match it.
+
+#+begin_src emacs-lisp
+  (setq ghostel-module-directory (expand-file-name "ghostel/" user-emacs-directory))
+
+  (setq rexel-attach-display 'focused)
+  (setq rexel-default-session-function #'persp-overview-rexel-session-label)
+
+  (global-set-key (kbd "C-x C-r") 'persp-overview-rexel-toggle)
 #+end_src
 
 * Programming
