@@ -40,7 +40,7 @@
  ("llama" . "6850d0c91b629da14fdff2300c222289d1a0029a")
  ("magit" . "f9c65385873925ce2b626b994af972c90c27caaa")
  ("markdown-mode" . "038f0fb9789afafff99b7f23de107862dde113ee")
- ("melpa" . "42f93817ad8bd73b531a3eb8de772da82dc51f0d")
+ ("melpa" . "4c60f93eca5c5bbe1e98472782bba808d44776b9")
  ("nongnu-elpa" . "98ee9015275cb5a928729731a94c42f1f4c862e1")
  ("nvm.el" . "d33f5b9260426617e27ca79c78d83a5e00073f97")
  ("org-bullets" . "767f55feb58b840a5a04eabfc3fbbf0d257c4792")
