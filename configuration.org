@@ -536,7 +536,13 @@ The native module is a compiled binary that Ghostel loads, so it lives outside t
   (setq rexel-default-session-function #'persp-overview-rexel-session-label)
 
   (global-set-key (kbd "C-x C-r") 'persp-overview-rexel-toggle)
+
+  (with-eval-after-load 'rexel
+    (define-key rexel-block-mode-map (kbd "C-c C-n") #'persp-overview-cycle-next)
+    (define-key rexel-block-mode-map (kbd "C-c C-p") #'persp-overview-cycle-prev))
 #+end_src
+
+In Rex terminals =C-c C-n= and =C-c C-p= cycle through the perspective's terminals, as they do for vterm and agent-shell. Ghostel binds them to the next and previous hyperlink, which this shadows in Rex buffers only; =M-x ghostel-next-hyperlink= and =ghostel-previous-hyperlink= still work.
 
 * Programming
 #+begin_src emacs-lisp
