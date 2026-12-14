@@ -32,6 +32,9 @@ org-persist
 /forge-database.sqlite*
 /eln-cache/
 
+# Ghostel's native module (compiled binary)
+/ghostel/
+
 # agent-shell transcripts and prompt history
 /.agent-shell/
 /agent/

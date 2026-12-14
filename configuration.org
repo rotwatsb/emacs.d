@@ -53,6 +53,8 @@ down in this file, some are used with the default configuration.
             elixir-ts-mode
             vterm
             agent-shell
+            ghostel
+            websocket
             ))
 #+END_SRC
 ** Install packages
@@ -75,6 +77,7 @@ Now install other packages
   (straight-use-package '(emacs-prisma-mode :type git :host github :repo "pimeys/emacs-prisma-mode"))
   (straight-use-package '(org-jira :type git :host github :repo "hansffu/org-jira"))
   (straight-use-package '(persp-overview :type nil :local-repo "~/lib/persp-overview"))
+  (straight-use-package '(rexel :type git :host github :repo "dakra/rexel" :files ("lisp/*.el")))
 
 #+END_SRC
 * Default Settings
