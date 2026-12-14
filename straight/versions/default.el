@@ -20,7 +20,6 @@
  ("emacs-prisma-mode" . "f7744a995e84b8cf51265930ce18f6a6b26dade7")
  ("emacs-request" . "01e338c335c07e4407239619e57361944a82cb8a")
  ("emacs-websocket" . "7fb3686dd02aed5bd52bc847ef26a4346f149456")
- ("emacs-which-key" . "38d4308d1143b61e4004b6e7a940686784e51500")
  ("emacsmirror-mirror" . "012315aca586ab3ef3e88a8902c595d3287bd208")
  ("emacsql" . "d6529f010a0573630122b826230e72157ab8fa88")
  ("envrc" . "2b818ca6e4a2f723e7cab70cd0101c2728581c3a")

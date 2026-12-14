@@ -35,7 +35,6 @@ down in this file, some are used with the default configuration.
             perspective
             web-mode
             yasnippet
-            which-key
             prettier
             rust-mode
             terraform-mode
@@ -240,7 +239,7 @@ dictionary here.
   (setq ispell-dictionary "english")
 #+end_src
 * which-key mode
-Turn it on by default
+Turn it on by default.  which-key is built into Emacs 30 and later.
 #+begin_src emacs-lisp
   (which-key-mode)
 #+end_src
